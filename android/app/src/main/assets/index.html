@@ -1,440 +1,193 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KodeID</title>
-
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      padding: 18px;
-      background: #11141d;
-      color: #f2f4f8;
-      font-family: Arial, sans-serif;
-    }
-
-    .aplikasi {
-      width: 100%;
-      max-width: 900px;
-      margin: 0 auto;
-    }
-
-    header {
-      margin-bottom: 22px;
-    }
-
-    .judul {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-
-    .logo {
-      display: grid;
-      place-items: center;
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: #45dc83;
-      color: #10131a;
-      font-size: 22px;
-      font-weight: bold;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 30px;
-    }
-
-    header p {
-      margin: 0;
-      color: #aab2c0;
-      font-size: 15px;
-    }
-
-    .label {
-      display: block;
-      margin: 18px 0 10px;
-      color: #dce3ee;
-      font-size: 15px;
-      font-weight: bold;
-      letter-spacing: 0.5px;
-    }
-
-    .editor-bingkai {
-      position: relative;
-      display: flex;
-      min-height: 340px;
-      overflow: hidden;
-      border: 1px solid #343b49;
-      border-radius: 14px;
-      background: #080a10;
-    }
-
-    #nomorBaris {
-      flex: 0 0 48px;
-      min-height: 340px;
-      padding: 18px 10px 18px 0;
-      overflow: hidden;
-      border-right: 1px solid #252a35;
-      color: #697386;
-      text-align: right;
-      white-space: pre;
-      font-family: "Courier New", monospace;
-      font-size: 16px;
-      line-height: 1.6;
-      user-select: none;
-    }
-
-    .area-kode {
-      position: relative;
-      flex: 1;
-      min-width: 0;
-      min-height: 340px;
-    }
-
-    #warnaKode,
-    #editor {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      min-height: 340px;
-      margin: 0;
-      padding: 18px;
-      border: 0;
-      font-family: "Courier New", monospace;
-      font-size: 16px;
-      line-height: 1.6;
-      tab-size: 4;
-      white-space: pre;
-      overflow-wrap: normal;
-    }
-
-    #warnaKode {
-      overflow: hidden;
-      color: #d8dee9;
-      pointer-events: none;
-    }
-
-    #editor {
-      display: block;
-      resize: vertical;
-      background: transparent;
-      color: transparent;
-      caret-color: #ffffff;
-      -webkit-text-fill-color: transparent;
-      outline: none;
-      overflow: auto;
-    }
-
-    #editor::selection {
-      background: rgba(90, 140, 220, 0.35);
-    }
-
-    .kata-kunci {
-      color: #7db7ff;
-      font-weight: bold;
-    }
-
-    .teks-kutip {
-      color: #a6e3a1;
-    }
-
-    .angka-kode {
-      color: #fab387;
-    }
-
-    .komentar {
-      color: #7f8999;
-      font-style: italic;
-    }
-
-    .tombol {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 14px 0 22px;
-    }
-
-    button {
-      min-height: 48px;
-      padding: 12px 14px;
-      border: 0;
-      border-radius: 12px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    #run {
-      grid-column: 1 / -1;
-      min-height: 54px;
-      background: #45dc83;
-      color: #10131a;
-      font-size: 17px;
-    }
-
-    #save {
-      background: #5da4ff;
-      color: #10131a;
-    }
-
-    #open {
-      background: #ffd21c;
-      color: #10131a;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    #fileInput {
-      display: none;
-    }
-
-    #output {
-      min-height: 110px;
-      padding: 16px;
-      border: 1px solid #343b49;
-      border-radius: 14px;
-      background: #080a10;
-      color: #e7eaf0;
-      font-family: "Courier New", monospace;
-      font-size: 15px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    @media (max-width: 500px) {
-      body {
-        padding: 14px;
-      }
-
-      h1 {
-        font-size: 27px;
-      }
-
-      #nomorBaris {
-        flex-basis: 38px;
-        padding: 14px 7px 14px 0;
-        font-size: 14px;
-      }
-
-      #warnaKode,
-      #editor {
-        padding: 14px;
-        font-size: 14px;
-      }
-
-      button {
-        padding: 11px 8px;
-        font-size: 14px;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>KotaKita</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17252d;color:white;font-family:Arial;overflow:hidden}
+#game{width:100vw;height:100dvh;display:block;touch-action:none}
+#top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:5px;pointer-events:none}
+.panel{background:#203b43eF;padding:9px 12px;border-radius:10px;font-size:13px;box-shadow:0 3px 8px #0005}
+#tools{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:5px;background:#203b43ee;padding:7px;border-radius:13px;max-width:96vw;overflow-x:auto}
+button{border:0;border-radius:9px;padding:10px 12px;background:#38545b;color:white;font-weight:bold;white-space:nowrap}
+button.active{background:#e6a83e;color:#252525}
+#hint{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);background:#203b43dd;padding:7px 12px;border-radius:8px;font-size:12px;white-space:nowrap}
+</style>
 </head>
-
 <body>
-  <main class="aplikasi">
-    <header>
-      <div class="judul">
-        <div class="logo">K</div>
-        <h1>KodeID</h1>
-      </div>
-      <p>Tempat mencoba kode berbahasa Indonesia</p>
-    </header>
+<canvas id="game"></canvas>
 
-    <label class="label" for="editor">EDITOR KODE</label>
+<div id="top">
+ <div class="panel"><b>🏙️ KotaKita</b><br>Level 1</div>
+ <div class="panel">💰 <span id="money">12000</span><br>👥 <span id="people">0</span></div>
+</div>
 
-    <div class="editor-bingkai">
-      <div id="nomorBaris" aria-hidden="true">1</div>
+<div id="hint">Pilih alat, lalu sentuh tanah untuk membangun</div>
 
-      <div class="area-kode">
-        <pre id="warnaKode" aria-hidden="true"></pre>
-        <textarea
-          id="editor"
-          spellcheck="false"
-          autocapitalize="off"
-          autocomplete="off"
-          wrap="off"
-        >tulis "Halo dari KodeID!"
-tulis "Ini percobaan pertama."</textarea>
-      </div>
-    </div>
+<div id="tools">
+ <button class="active" data-tool="select">👆 Pilih</button>
+ <button data-tool="road">🛣️ Jalan</button>
+ <button data-tool="home">🟩 Rumah</button>
+ <button data-tool="shop">🟦 Toko</button>
+ <button data-tool="factory">🟨 Industri</button>
+ <button data-tool="erase">🗑️ Hapus</button>
+</div>
 
-    <div class="tombol">
-      <button id="run">▶ JALANKAN</button>
-      <button id="save">💾 Simpan .kid</button>
-      <button id="open">📂 Buka .kid</button>
-    </div>
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let W,H;
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ W=innerWidth;H=innerHeight;
+ draw();
+}
+addEventListener("resize",resize);
 
-    <input type="file" id="fileInput" accept=".kid,text/plain">
+const N=22;
+let tiles={};
+let money=12000,people=0;
+let tool="select";
+let camX=0,camY=0,zoom=1;
+const tw=48,th=24;
 
-    <label class="label" for="output">KELUARAN</label>
-    <div id="output">Hasil program akan muncul di sini.</div>
-  </main>
-
-  <script>
-    const editor = document.getElementById("editor");
-    const warnaKode = document.getElementById("warnaKode");
-    const nomorBaris = document.getElementById("nomorBaris");
-    const output = document.getElementById("output");
-    const fileInput = document.getElementById("fileInput");
-
-    // Mengamankan teks sebelum ditampilkan sebagai HTML
-    function escapeHtml(teks) {
-      return teks.replace(/[&<>"']/g, karakter => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[karakter]);
-    }
-
-    // Pewarnaan sintaks KodeID
-    function warnaiKode(kode) {
-      const pola =
-        /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|#[^\n]*|\b(?:tulis|input|jika|maka|selesai|ulang|kali|fungsi|kembali|coba|tangkap|dan|atau|tidak|benar|salah|baca|simpan|tambah|hapus|angka|teks|jenis|panjang|huruf_besar|huruf_kecil|kapital|ganti|potong)\b|\b\d+(?:\.\d+)?\b)/g;
-
-      let hasil = "";
-      let posisi = 0;
-      let cocok;
-
-      while ((cocok = pola.exec(kode)) !== null) {
-        hasil += escapeHtml(kode.slice(posisi, cocok.index));
-
-        const bagian = cocok[0];
-        const aman = escapeHtml(bagian);
-
-        if (bagian.startsWith('"') || bagian.startsWith("'")) {
-          hasil += `<span class="teks-kutip">${aman}</span>`;
-        } else if (bagian.startsWith("#")) {
-          hasil += `<span class="komentar">${aman}</span>`;
-        } else if (/^\d/.test(bagian)) {
-          hasil += `<span class="angka-kode">${aman}</span>`;
-        } else {
-          hasil += `<span class="kata-kunci">${aman}</span>`;
-        }
-
-        posisi = pola.lastIndex;
-      }
-
-      hasil += escapeHtml(kode.slice(posisi));
-
-      warnaKode.innerHTML = hasil + "\n";
-    }
-
-    // Memperbarui warna dan nomor baris
-    function sinkronkanEditor() {
-      warnaiKode(editor.value);
-
-      const jumlahBaris = editor.value.split("\n").length;
-
-      nomorBaris.textContent = Array.from(
-        { length: jumlahBaris },
-        (_, indeks) => indeks + 1
-      ).join("\n");
-
-      warnaKode.scrollTop = editor.scrollTop;
-      warnaKode.scrollLeft = editor.scrollLeft;
-      nomorBaris.scrollTop = editor.scrollTop;
-    }
-
-    editor.addEventListener("input", sinkronkanEditor);
-    editor.addEventListener("scroll", sinkronkanEditor);
-
-    sinkronkanEditor();
-
-    // Menjalankan kode KodeID langsung di Android
-    document.getElementById("run").addEventListener("click", () => {
-      const kode = editor.value;
-      const jawaban = [];
-
-      const polaInput =
-        /input\(\s*(?:"((?:[^"\\\\]|\\\\.)*)"|'((?:[^'\\\\]|\\\\.)*)')?\s*\)/g;
-
-      let cocok;
-
-      while ((cocok = polaInput.exec(kode)) !== null) {
-        const pesan = cocok[1] ?? cocok[2] ?? "";
-        const nilai = window.prompt(pesan || "Masukkan nilai:");
-
-        if (nilai === null) {
-          output.textContent = "Program dibatalkan.";
-          return;
-        }
-
-        jawaban.push(nilai);
-      }
-
-      output.textContent = "Sedang menjalankan KodeID...";
-
-      try {
-        if (!window.KodeID) {
-          throw new Error("Penghubung Android tidak ditemukan.");
-        }
-
-        const hasil = window.KodeID.jalankan(
-          kode,
-          JSON.stringify(jawaban)
-        );
-
-        output.textContent = hasil || "Program selesai.";
-      } catch (error) {
-        output.textContent =
-          "Gagal menjalankan KodeID.\\n" + error;
-      }
-    });
-
-    // Menyimpan kode menjadi file .kid
-    document.getElementById("save").addEventListener("click", () => {
-      const blob = new Blob([editor.value], {
-        type: "text/plain;charset=utf-8"
-      });
-
-      const alamat = URL.createObjectURL(blob);
-      const tautan = document.createElement("a");
-
-      tautan.href = alamat;
-      tautan.download = "program.kid";
-      document.body.appendChild(tautan);
-      tautan.click();
-      tautan.remove();
-
-      URL.revokeObjectURL(alamat);
-    });
-
-    // Membuka file .kid
-    document.getElementById("open").addEventListener("click", () => {
-      fileInput.click();
-    });
-
-    fileInput.addEventListener("change", async () => {
-      const file = fileInput.files[0];
-
-      if (!file) {
-        return;
-      }
-
-      try {
-        editor.value = await file.text();
-        sinkronkanEditor();
-        output.textContent = "File berhasil dibuka: " + file.name;
-      } catch (error) {
-        output.textContent = "Gagal membuka file: " + error;
-      }
-
-      fileInput.value = "";
-    });
-  </script>
+function key(x,y){return x+","+y}
+function project(x,y){
+ return {
+  x:W/2+camX+(x-y)*tw*zoom/2,
+  y:H/2+camY+(x+y)*th*zoom/2
+ };
+}
+function diamond(x,y,color){
+ const p=project(x,y);
+ const a=tw*zoom/2,b=th*zoom/2;
+ ctx.beginPath();
+ ctx.moveTo(p.x,p.y-b);
+ ctx.lineTo(p.x+a,p.y);
+ ctx.lineTo(p.x,p.y+b);
+ ctx.lineTo(p.x-a,p.y);
+ ctx.closePath();
+ ctx.fillStyle=color;ctx.fill();
+ ctx.strokeStyle="#718d65";ctx.lineWidth=.6;ctx.stroke();
+}
+function polygon(points,color){
+ ctx.beginPath();
+ points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+ ctx.closePath();ctx.fillStyle=color;ctx.fill();
+}
+function building(x,y,type,level=1){
+ const p=project(x,y);
+ const s=zoom;
+ let height=(type==="home"?35:type==="shop"?52:43)*s*level;
+ let width=22*s;
+ let color=type==="home"?"#f2bd72":type==="shop"?"#71b8d6":"#d5b65e";
+ let side=type==="home"?"#b97e4c":type==="shop"?"#447d9b":"#967c3f";
+ // sisi bangunan
+ polygon([[p.x-width,p.y],[p.x,p.y+10*s],[p.x,p.y-height+10*s],[p.x-width,p.y-height]],side);
+ polygon([[p.x,p.y+10*s],[p.x+width,p.y],[p.x+width,p.y-height],[p.x,p.y-height+10*s]],color);
+ // atap
+ polygon([[p.x-width,p.y-height],[p.x,p.y-height-12*s],[p.x+width,p.y-height],[p.x,p.y-height+12*s]],type==="home"?"#d66b55":type==="shop"?"#428ca9":"#b38a45");
+ if(type==="home"){
+  ctx.fillStyle="#e9e0b0";ctx.fillRect(p.x-12*s,p.y-height+10*s,7*s,9*s);
+  ctx.fillRect(p.x+5*s,p.y-height+12*s,7*s,9*s);
+ }else{
+  ctx.fillStyle="#e9e8c8";ctx.fillRect(p.x-9*s,p.y-height+12*s,7*s,10*s);
+  ctx.fillRect(p.x+5*s,p.y-height+12*s,7*s,10*s);
+ }
+}
+function tree(x,y){
+ const p=project(x,y),s=zoom;
+ ctx.fillStyle="#805b38";ctx.fillRect(p.x-3*s,p.y-10*s,6*s,13*s);
+ polygon([[p.x,p.y-47*s],[p.x-14*s,p.y-21*s],[p.x+14*s,p.y-21*s]],"#4b9d59");
+ polygon([[p.x,p.y-35*s],[p.x-18*s,p.y-12*s],[p.x+18*s,p.y-12*s]],"#69b96b");
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="#8bc6dc";ctx.fillRect(0,0,W,H);
+ // tanah
+ for(let sum=0;sum<2*N;sum++){
+  for(let x=0;x<N;x++){
+   let y=sum-x;if(y<0||y>=N)continue;
+   let t=tiles[key(x,y)];
+   diamond(x,y,t?.type==="road"?"#626d70":t?.type==="home"?"#9cbd83":t?.type==="shop"?"#8bb7c9":t?.type==="factory"?"#c4b77e":"#75a66e");
+   if(t?.type==="home"||t?.type==="shop"||t?.type==="factory")building(x,y,t.type,t.level||1);
+   if(t?.type==="tree")tree(x,y);
+  }
+ }
+}
+function screenToTile(px,py){
+ let X=(px-W/2-camX)/zoom;
+ let Y=(py-H/2-camY)/zoom;
+ let a=X/(tw/2),b=Y/(th/2);
+ return {x:Math.floor((a+b)/2),y:Math.floor((b-a)/2)};
+}
+function update(){
+ document.getElementById("money").textContent=money.toLocaleString("id-ID");
+ document.getElementById("people").textContent=people;
+}
+function build(x,y){
+ if(x<0||y<0||x>=N||y>=N)return;
+ let k=key(x,y);
+ if(tool==="select")return;
+ if(tool==="erase"){
+  if(tiles[k]){delete tiles[k];money+=50;}
+ }else{
+  let cost=tool==="road"?100:tool==="home"?250:tool==="shop"?400:500;
+  if(tiles[k])return;
+  if(money<cost){alert("Uang tidak cukup!");return;}
+  money-=cost;
+  tiles[k]={type:tool,level:1};
+  if(tool==="home")people+=5;
+ }
+ update();draw();
+}
+let dragging=false,lastX=0,lastY=0,moved=false;
+canvas.addEventListener("pointerdown",e=>{
+ dragging=true;moved=false;lastX=e.clientX;lastY=e.clientY;
+ canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove",e=>{
+ if(!dragging)return;
+ let dx=e.clientX-lastX,dy=e.clientY-lastY;
+ if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+ camX+=dx;camY+=dy;lastX=e.clientX;lastY=e.clientY;
+ draw();
+});
+canvas.addEventListener("pointerup",e=>{
+ if(!dragging)return;
+ dragging=false;
+ if(!moved){
+  const t=screenToTile(e.clientX,e.clientY);
+  build(t.x,t.y);
+ }
+});
+canvas.addEventListener("wheel",e=>{
+ e.preventDefault();
+ zoom=Math.max(.45,Math.min(2,zoom*(e.deltaY<0?1.12:.89)));
+ draw();
+},{passive:false});
+canvas.addEventListener("dblclick",e=>{
+ zoom=Math.min(2,zoom*1.2);draw();
+});
+document.querySelectorAll("button[data-tool]").forEach(btn=>{
+ btn.onclick=()=>{
+  tool=btn.dataset.tool;
+  document.querySelectorAll("button[data-tool]").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+ };
+});
+setInterval(()=>{
+ let homes=Object.values(tiles).filter(t=>t.type==="home").length;
+ people=homes*5;
+ if(homes>0)money+=homes*2;
+ update();
+},5000);
+resize();update();
+</script>
 </body>
 </html>
