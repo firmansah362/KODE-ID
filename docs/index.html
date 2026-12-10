@@ -85,67 +85,97 @@ function building(x,y,type,level=1,model="small"){
  const s=zoom;
 
  if(type==="home"){
-  const models={
-   small:{w:20,h:32,body:"#f2d5a0",side:"#bd9667",roof:"#d65345"},
-   medium:{w:22,h:45,body:"#e9dfc8",side:"#aa9277",roof:"#b94c43"},
-   luxury:{w:25,h:51,body:"#f0e4cc",side:"#b39b7c",roof:"#454b59"},
-   apartment:{w:21,h:76,body:"#c9d5dc",side:"#899ca8",roof:"#697984"}
-  };
+  const w=25*s;
+  const h=48*s;
 
-  const m=models[model]||models.small;
-  const w=m.w*s;
-  const h=m.h*s*level;
+  // Bayangan rumah
+  ctx.fillStyle="#00000030";
+  ctx.beginPath();
+  ctx.ellipse(p.x,p.y+5*s,31*s,13*s,0,0,Math.PI*2);
+  ctx.fill();
 
-  polygon([[p.x-w,p.y],[p.x,p.y+10*s],[p.x,p.y-h+10*s],[p.x-w,p.y-h]],m.side);
-  polygon([[p.x,p.y+10*s],[p.x+w,p.y],[p.x+w,p.y-h],[p.x,p.y-h+10*s]],m.body);
+  // Pondasi
+  polygon([
+   [p.x-w-2*s,p.y],
+   [p.x,p.y+12*s],
+   [p.x+w+2*s,p.y],
+   [p.x,p.y-12*s]
+  ],"#b9ad91");
 
-  if(model==="apartment"){
-   polygon([
-    [p.x-w,p.y-h],
-    [p.x,p.y-h+10*s],
-    [p.x+w,p.y-h],
-    [p.x,p.y-h-10*s]
-   ],m.roof);
+  // Dinding kiri
+  polygon([
+   [p.x-w,p.y],
+   [p.x,p.y+10*s],
+   [p.x,p.y-h+10*s],
+   [p.x-w,p.y-h]
+  ],"#c18d61");
 
-   for(let floor=0;floor<4;floor++){
-    let yy=p.y-h+16*s+floor*15*s;
-    for(let col=0;col<2;col++){
-     ctx.fillStyle="#78b9d0";
-     ctx.fillRect(p.x+(-12+col*15)*s,yy,7*s,9*s);
-    }
-   }
-  }else{
-   polygon([
-    [p.x-w,p.y-h],
-    [p.x,p.y-h-12*s],
-    [p.x+w,p.y-h],
-    [p.x,p.y-h+12*s]
-   ],m.roof);
+  // Dinding kanan
+  polygon([
+   [p.x,p.y+10*s],
+   [p.x+w,p.y],
+   [p.x+w,p.y-h],
+   [p.x,p.y-h+10*s]
+  ],"#f1d9ad");
 
-   if(model==="small"){
-    ctx.fillStyle="#77b9d0";
-    ctx.fillRect(p.x-12*s,p.y-h+12*s,7*s,9*s);
-    ctx.fillRect(p.x+5*s,p.y-h+14*s,7*s,9*s);
-   }
+  // Atap limas: empat bidang
+  const left=[p.x-w-5*s,p.y-h];
+  const back=[p.x,p.y-h-17*s];
+  const right=[p.x+w+5*s,p.y-h];
+  const front=[p.x,p.y-h+17*s];
+  const peak=[p.x,p.y-h-29*s];
 
-   if(model==="medium"){
-    ctx.fillStyle="#78b9d0";
-    ctx.fillRect(p.x-13*s,p.y-h+12*s,8*s,9*s);
-    ctx.fillRect(p.x+5*s,p.y-h+12*s,8*s,9*s);
-    ctx.fillRect(p.x-13*s,p.y-h+29*s,8*s,9*s);
-    ctx.fillRect(p.x+5*s,p.y-h+29*s,8*s,9*s);
-   }
+  polygon([left,back,peak], "#bd4036");
+  polygon([back,right,peak], "#e45b48");
+  polygon([right,front,peak], "#c94338");
+  polygon([front,left,peak], "#ed7055");
 
-   if(model==="luxury"){
-    ctx.fillStyle="#6eafc5";
-    ctx.fillRect(p.x-15*s,p.y-h+14*s,9*s,12*s);
-    ctx.fillRect(p.x+5*s,p.y-h+14*s,9*s,12*s);
-    ctx.fillStyle="#8c6044";
-    ctx.fillRect(p.x-3*s,p.y-h+29*s,8*s,16*s);
-    ctx.fillStyle="#d7c39c";
-    ctx.fillRect(p.x-18*s,p.y-h+46*s,36*s,3*s);
-   }
-  }
+  // Cerobong
+  polygon([
+   [p.x+11*s,p.y-h-23*s],
+   [p.x+17*s,p.y-h-20*s],
+   [p.x+17*s,p.y-h-5*s],
+   [p.x+11*s,p.y-h-8*s]
+  ],"#a95e47");
+
+  ctx.fillStyle="#d98a66";
+  ctx.fillRect(p.x+10*s,p.y-h-24*s,8*s,4*s);
+
+  // Jendela dinding kiri
+  ctx.fillStyle="#6daec1";
+  ctx.fillRect(p.x-19*s,p.y-h+15*s,8*s,11*s);
+  ctx.fillStyle="#f5e7c9";
+  ctx.fillRect(p.x-15*s,p.y-h+15*s,2*s,11*s);
+
+  // Jendela dinding kanan
+  ctx.fillStyle="#72b8d0";
+  ctx.fillRect(p.x+8*s,p.y-h+15*s,9*s,11*s);
+  ctx.fillStyle="#f8e8c7";
+  ctx.fillRect(p.x+12*s,p.y-h+15*s,2*s,11*s);
+
+  // Pintu
+  ctx.fillStyle="#89543a";
+  ctx.fillRect(p.x-3*s,p.y-h+31*s,9*s,17*s);
+  ctx.fillStyle="#e6bd75";
+  ctx.fillRect(p.x+3*s,p.y-h+39*s,2*s,2*s);
+
+  // Teras kecil
+  polygon([
+   [p.x-8*s,p.y-1*s],
+   [p.x+2*s,p.y+5*s],
+   [p.x+13*s,p.y-1*s],
+   [p.x+3*s,p.y-7*s]
+  ],"#d8c49e");
+
+  // Tanaman halaman
+  ctx.fillStyle="#548d48";
+  ctx.beginPath();
+  ctx.arc(p.x-29*s,p.y-5*s,6*s,0,Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(p.x+29*s,p.y-5*s,6*s,0,Math.PI*2);
+  ctx.fill();
+
   return;
  }
 
