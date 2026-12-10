@@ -1,0 +1,274 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>KotaKita</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17252d;color:white;font-family:Arial;overflow:hidden}
+#game{width:100vw;height:100dvh;display:block;touch-action:none}
+#top{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:5px;pointer-events:none}
+.panel{background:#203b43eF;padding:9px 12px;border-radius:10px;font-size:13px;box-shadow:0 3px 8px #0005}
+#tools{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:5px;background:#203b43ee;padding:7px;border-radius:13px;max-width:96vw;overflow-x:auto}
+button{border:0;border-radius:9px;padding:10px 12px;background:#38545b;color:white;font-weight:bold;white-space:nowrap}
+button.active{background:#e6a83e;color:#252525}
+#hint{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);background:#203b43dd;padding:7px 12px;border-radius:8px;font-size:12px;white-space:nowrap}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="top">
+ <div class="panel"><b>🏙️ KotaKita</b><br>Level 1</div>
+ <div class="panel">💰 <span id="money">12000</span><br>👥 <span id="people">0</span></div>
+</div>
+
+<div id="hint">Pilih alat, lalu sentuh tanah untuk membangun</div>
+
+<div id="tools">
+ <button class="active" data-tool="select">👆 Pilih</button>
+ <button data-tool="road">🛣️ Jalan</button>
+ <button data-tool="home">🟩 Rumah</button>
+ <button data-tool="shop">🟦 Toko</button>
+ <button data-tool="factory">🟨 Industri</button>
+ <button data-tool="erase">🗑️ Hapus</button>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+let W,H;
+function resize(){
+ W=canvas.width=innerWidth*devicePixelRatio;
+ H=canvas.height=innerHeight*devicePixelRatio;
+ ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+ W=innerWidth;H=innerHeight;
+ draw();
+}
+addEventListener("resize",resize);
+
+const N=22;
+let tiles={};
+let money=12000,people=0;
+let tool="select";
+let camX=0,camY=0,zoom=1;
+const tw=48,th=24;
+
+function key(x,y){return x+","+y}
+function project(x,y){
+ return {
+  x:W/2+camX+(x-y)*tw*zoom/2,
+  y:H/2+camY+(x+y)*th*zoom/2
+ };
+}
+function diamond(x,y,color){
+ const p=project(x,y);
+ const a=tw*zoom/2,b=th*zoom/2;
+ ctx.beginPath();
+ ctx.moveTo(p.x,p.y-b);
+ ctx.lineTo(p.x+a,p.y);
+ ctx.lineTo(p.x,p.y+b);
+ ctx.lineTo(p.x-a,p.y);
+ ctx.closePath();
+ ctx.fillStyle=color;ctx.fill();
+ ctx.strokeStyle="#718d65";ctx.lineWidth=.6;ctx.stroke();
+}
+function polygon(points,color){
+ ctx.beginPath();
+ points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+ ctx.closePath();ctx.fillStyle=color;ctx.fill();
+}
+function building(x,y,type,level=1){
+ const p=project(x,y);
+ const s=zoom;
+ let height=(type==="home"?35:type==="shop"?52:43)*s*level;
+ let width=22*s;
+ let color=type==="home"?"#f2bd72":type==="shop"?"#71b8d6":"#d5b65e";
+ let side=type==="home"?"#b97e4c":type==="shop"?"#447d9b":"#967c3f";
+ // sisi bangunan
+ polygon([[p.x-width,p.y],[p.x,p.y+10*s],[p.x,p.y-height+10*s],[p.x-width,p.y-height]],side);
+ polygon([[p.x,p.y+10*s],[p.x+width,p.y],[p.x+width,p.y-height],[p.x,p.y-height+10*s]],color);
+ // atap
+ polygon([[p.x-width,p.y-height],[p.x,p.y-height-12*s],[p.x+width,p.y-height],[p.x,p.y-height+12*s]],type==="home"?"#d66b55":type==="shop"?"#428ca9":"#b38a45");
+ if(type==="home"){
+  ctx.fillStyle="#e9e0b0";ctx.fillRect(p.x-12*s,p.y-height+10*s,7*s,9*s);
+  ctx.fillRect(p.x+5*s,p.y-height+12*s,7*s,9*s);
+ }else{
+  ctx.fillStyle="#e9e8c8";ctx.fillRect(p.x-9*s,p.y-height+12*s,7*s,10*s);
+  ctx.fillRect(p.x+5*s,p.y-height+12*s,7*s,10*s);
+ }
+}
+function tree(x,y){
+ const p=project(x,y),s=zoom;
+ ctx.fillStyle="#805b38";ctx.fillRect(p.x-3*s,p.y-10*s,6*s,13*s);
+ polygon([[p.x,p.y-47*s],[p.x-14*s,p.y-21*s],[p.x+14*s,p.y-21*s]],"#4b9d59");
+ polygon([[p.x,p.y-35*s],[p.x-18*s,p.y-12*s],[p.x+18*s,p.y-12*s]],"#69b96b");
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="#8bc6dc";ctx.fillRect(0,0,W,H);
+ // tanah
+ for(let sum=0;sum<2*N;sum++){
+  for(let x=0;x<N;x++){
+   let y=sum-x;if(y<0||y>=N)continue;
+   let t=tiles[key(x,y)];
+   diamond(x,y,t?.type==="road"?"#626d70":t?.type==="home"?"#9cbd83":t?.type==="shop"?"#8bb7c9":t?.type==="factory"?"#c4b77e":"#75a66e");
+   if(t?.type==="home"||t?.type==="shop"||t?.type==="factory")building(x,y,t.type,t.level||1);
+   if(t?.type==="tree")tree(x,y);
+  }
+ }
+}
+function screenToTile(px,py){
+ let X=(px-W/2-camX)/zoom;
+ let Y=(py-H/2-camY)/zoom;
+ let a=X/(tw/2),b=Y/(th/2);
+ return {x:Math.floor((a+b)/2),y:Math.floor((b-a)/2)};
+}
+function update(){
+ document.getElementById("money").textContent=money.toLocaleString("id-ID");
+ document.getElementById("people").textContent=people;
+}
+function build(x,y){
+ if(x<0||y<0||x>=N||y>=N)return;
+ let k=key(x,y);
+ if(tool==="select")return;
+ if(tool==="erase"){
+  if(tiles[k]){delete tiles[k];money+=50;}
+ }else{
+  let cost=tool==="road"?100:tool==="home"?250:tool==="shop"?400:500;
+  if(tiles[k])return;
+  if(money<cost){alert("Uang tidak cukup!");return;}
+  money-=cost;
+  tiles[k]={type:tool,level:1};
+  if(tool==="home")people+=5;
+ }
+ update();draw();
+}
+const activePointers = new Map();
+let lastX=0,lastY=0,moved=false;
+let pinchStartDistance=0,pinchStartZoom=1;
+let pinchWorldX=0,pinchWorldY=0;
+let pinchUsed=false;
+
+function pointerDistance(a,b){
+ return Math.hypot(a.x-b.x,a.y-b.y);
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ canvas.setPointerCapture(e.pointerId);
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+
+ if(activePointers.size===1){
+  lastX=e.clientX;
+  lastY=e.clientY;
+  moved=false;
+  pinchUsed=false;
+ }
+
+ if(activePointers.size===2){
+  const pts=[...activePointers.values()];
+  pinchStartDistance=pointerDistance(pts[0],pts[1]);
+  pinchStartZoom=zoom;
+
+  const midX=(pts[0].x+pts[1].x)/2;
+  const midY=(pts[0].y+pts[1].y)/2;
+
+  pinchWorldX=(midX-W/2-camX)/zoom;
+  pinchWorldY=(midY-H/2-camY)/zoom;
+
+  moved=true;
+  pinchUsed=true;
+ }
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(!activePointers.has(e.pointerId))return;
+
+ activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+
+ if(activePointers.size>=2){
+  const pts=[...activePointers.values()];
+  const distance=pointerDistance(pts[0],pts[1]);
+
+  if(pinchStartDistance>0){
+   zoom=Math.max(.45,Math.min(2,
+    pinchStartZoom*distance/pinchStartDistance
+   ));
+
+   const midX=(pts[0].x+pts[1].x)/2;
+   const midY=(pts[0].y+pts[1].y)/2;
+
+   camX=midX-W/2-pinchWorldX*zoom;
+   camY=midY-H/2-pinchWorldY*zoom;
+  }
+
+  draw();
+  return;
+ }
+
+ if(activePointers.size===1){
+  let dx=e.clientX-lastX;
+  let dy=e.clientY-lastY;
+
+  if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+
+  camX+=dx;
+  camY+=dy;
+  lastX=e.clientX;
+  lastY=e.clientY;
+  draw();
+ }
+});
+
+function endPointer(e){
+ if(!activePointers.has(e.pointerId))return;
+
+ const wasTap=activePointers.size===1&&!moved&&!pinchUsed;
+ activePointers.delete(e.pointerId);
+
+ if(wasTap){
+  const t=screenToTile(e.clientX,e.clientY);
+  build(t.x,t.y);
+ }
+
+ if(activePointers.size===1){
+  const remaining=[...activePointers.values()][0];
+  lastX=remaining.x;
+  lastY=remaining.y;
+  moved=true;
+  pinchStartDistance=0;
+ }else if(activePointers.size===0){
+  pinchStartDistance=0;
+ }
+}
+
+canvas.addEventListener("pointerup",endPointer);
+canvas.addEventListener("pointercancel",endPointer);
+
+canvas.addEventListener("wheel",e=>{
+ e.preventDefault();
+ zoom=Math.max(.45,Math.min(2,zoom*(e.deltaY<0?1.12:.89)));
+ draw();
+},{passive:false});
+canvas.addEventListener("dblclick",e=>{
+ zoom=Math.min(2,zoom*1.2);draw();
+});
+document.querySelectorAll("button[data-tool]").forEach(btn=>{
+ btn.onclick=()=>{
+  tool=btn.dataset.tool;
+  document.querySelectorAll("button[data-tool]").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+ };
+});
+setInterval(()=>{
+ let homes=Object.values(tiles).filter(t=>t.type==="home").length;
+ people=homes*5;
+ if(homes>0)money+=homes*2;
+ update();
+},5000);
+resize();update();
+</script>
+</body>
+</html>
