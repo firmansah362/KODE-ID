@@ -9,6 +9,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebChromeClient;
 import android.webkit.JsPromptResult;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceError;
 import android.widget.EditText;
 
 import com.chaquo.python.Python;
@@ -18,6 +20,10 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private Python python;
+    private boolean fallbackStarted = false;
+
+    private static final String SERVER =
+        "https://firmansah362.github.io/KODE-ID/";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,7 +42,35 @@ public class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(true);
 
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+
+            @Override
+            public void onReceivedError(
+                WebView view,
+                WebResourceRequest request,
+                WebResourceError error
+            ) {
+                super.onReceivedError(view, request, error);
+
+                if (request.isForMainFrame()) {
+                    fallbackToLocal();
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(
+                WebView view,
+                WebResourceRequest request,
+                android.webkit.WebResourceResponse response
+            ) {
+                super.onReceivedHttpError(view, request, response);
+
+                if (request.isForMainFrame()
+                    && response.getStatusCode() >= 400) {
+                    fallbackToLocal();
+                }
+            }
+        });
 
         webView.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -71,13 +105,28 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.addJavascriptInterface(
-            new Penghubung(),
-            "KodeID"
-        );
-
         setContentView(webView);
-        webView.loadUrl("file:///android_asset/index.html");
+
+        // Coba mengambil game terbaru dari server.
+        webView.loadUrl(SERVER);
+    }
+
+    private void fallbackToLocal() {
+        if (fallbackStarted || isFinishing()) {
+            return;
+        }
+
+        fallbackStarted = true;
+
+        runOnUiThread(() -> {
+            webView.addJavascriptInterface(
+                new Penghubung(),
+                "KodeID"
+            );
+
+            // Jika server gagal, buka game dari APK.
+            webView.loadUrl("file:///android_asset/index.html");
+        });
     }
 
     public class Penghubung {
