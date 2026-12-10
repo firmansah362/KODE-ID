@@ -252,9 +252,7 @@ canvas.addEventListener("wheel",e=>{
  zoom=Math.max(.45,Math.min(2,zoom*(e.deltaY<0?1.12:.89)));
  draw();
 },{passive:false});
-canvas.addEventListener("dblclick",e=>{
- zoom=Math.min(2,zoom*1.2);draw();
-});
+
 document.querySelectorAll("button[data-tool]").forEach(btn=>{
  btn.onclick=()=>{
   tool=btn.dataset.tool;
