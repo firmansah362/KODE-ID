@@ -80,25 +80,87 @@ function polygon(points,color){
  points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
  ctx.closePath();ctx.fillStyle=color;ctx.fill();
 }
-function building(x,y,type,level=1){
+function building(x,y,type,level=1,model="small"){
  const p=project(x,y);
  const s=zoom;
- let height=(type==="home"?35:type==="shop"?52:43)*s*level;
+
+ if(type==="home"){
+  const models={
+   small:{w:20,h:32,body:"#f2d5a0",side:"#bd9667",roof:"#d65345"},
+   medium:{w:22,h:45,body:"#e9dfc8",side:"#aa9277",roof:"#b94c43"},
+   luxury:{w:25,h:51,body:"#f0e4cc",side:"#b39b7c",roof:"#454b59"},
+   apartment:{w:21,h:76,body:"#c9d5dc",side:"#899ca8",roof:"#697984"}
+  };
+
+  const m=models[model]||models.small;
+  const w=m.w*s;
+  const h=m.h*s*level;
+
+  polygon([[p.x-w,p.y],[p.x,p.y+10*s],[p.x,p.y-h+10*s],[p.x-w,p.y-h]],m.side);
+  polygon([[p.x,p.y+10*s],[p.x+w,p.y],[p.x+w,p.y-h],[p.x,p.y-h+10*s]],m.body);
+
+  if(model==="apartment"){
+   polygon([
+    [p.x-w,p.y-h],
+    [p.x,p.y-h+10*s],
+    [p.x+w,p.y-h],
+    [p.x,p.y-h-10*s]
+   ],m.roof);
+
+   for(let floor=0;floor<4;floor++){
+    let yy=p.y-h+16*s+floor*15*s;
+    for(let col=0;col<2;col++){
+     ctx.fillStyle="#78b9d0";
+     ctx.fillRect(p.x+(-12+col*15)*s,yy,7*s,9*s);
+    }
+   }
+  }else{
+   polygon([
+    [p.x-w,p.y-h],
+    [p.x,p.y-h-12*s],
+    [p.x+w,p.y-h],
+    [p.x,p.y-h+12*s]
+   ],m.roof);
+
+   if(model==="small"){
+    ctx.fillStyle="#77b9d0";
+    ctx.fillRect(p.x-12*s,p.y-h+12*s,7*s,9*s);
+    ctx.fillRect(p.x+5*s,p.y-h+14*s,7*s,9*s);
+   }
+
+   if(model==="medium"){
+    ctx.fillStyle="#78b9d0";
+    ctx.fillRect(p.x-13*s,p.y-h+12*s,8*s,9*s);
+    ctx.fillRect(p.x+5*s,p.y-h+12*s,8*s,9*s);
+    ctx.fillRect(p.x-13*s,p.y-h+29*s,8*s,9*s);
+    ctx.fillRect(p.x+5*s,p.y-h+29*s,8*s,9*s);
+   }
+
+   if(model==="luxury"){
+    ctx.fillStyle="#6eafc5";
+    ctx.fillRect(p.x-15*s,p.y-h+14*s,9*s,12*s);
+    ctx.fillRect(p.x+5*s,p.y-h+14*s,9*s,12*s);
+    ctx.fillStyle="#8c6044";
+    ctx.fillRect(p.x-3*s,p.y-h+29*s,8*s,16*s);
+    ctx.fillStyle="#d7c39c";
+    ctx.fillRect(p.x-18*s,p.y-h+46*s,36*s,3*s);
+   }
+  }
+  return;
+ }
+
+ let height=(type==="shop"?52:43)*s*level;
  let width=22*s;
- let color=type==="home"?"#f2bd72":type==="shop"?"#71b8d6":"#d5b65e";
- let side=type==="home"?"#b97e4c":type==="shop"?"#447d9b":"#967c3f";
- // sisi bangunan
+ let color=type==="shop"?"#71b8d6":"#d5b65e";
+ let side=type==="shop"?"#447d9b":"#967c3f";
+
  polygon([[p.x-width,p.y],[p.x,p.y+10*s],[p.x,p.y-height+10*s],[p.x-width,p.y-height]],side);
  polygon([[p.x,p.y+10*s],[p.x+width,p.y],[p.x+width,p.y-height],[p.x,p.y-height+10*s]],color);
- // atap
- polygon([[p.x-width,p.y-height],[p.x,p.y-height-12*s],[p.x+width,p.y-height],[p.x,p.y-height+12*s]],type==="home"?"#d66b55":type==="shop"?"#428ca9":"#b38a45");
- if(type==="home"){
-  ctx.fillStyle="#e9e0b0";ctx.fillRect(p.x-12*s,p.y-height+10*s,7*s,9*s);
-  ctx.fillRect(p.x+5*s,p.y-height+12*s,7*s,9*s);
- }else{
-  ctx.fillStyle="#e9e8c8";ctx.fillRect(p.x-9*s,p.y-height+12*s,7*s,10*s);
-  ctx.fillRect(p.x+5*s,p.y-height+12*s,7*s,10*s);
- }
+ polygon([[p.x-width,p.y-height],[p.x,p.y-height-12*s],[p.x+width,p.y-height],[p.x,p.y-height+12*s]],type==="shop"?"#428ca9":"#b38a45");
+
+ ctx.fillStyle="#e9e8c8";
+ ctx.fillRect(p.x-9*s,p.y-height+12*s,7*s,10*s);
+ ctx.fillRect(p.x+5*s,p.y-height+12*s,7*s,10*s);
 }
 function tree(x,y){
  const p=project(x,y),s=zoom;
@@ -115,7 +177,7 @@ function draw(){
    let y=sum-x;if(y<0||y>=N)continue;
    let t=tiles[key(x,y)];
    diamond(x,y,t?.type==="road"?"#626d70":t?.type==="home"?"#9cbd83":t?.type==="shop"?"#8bb7c9":t?.type==="factory"?"#c4b77e":"#75a66e");
-   if(t?.type==="home"||t?.type==="shop"||t?.type==="factory")building(x,y,t.type,t.level||1);
+   if(t?.type==="home"||t?.type==="shop"||t?.type==="factory")building(x,y,t.type,t.level||1,t.model||"small");
    if(t?.type==="tree")tree(x,y);
   }
  }
@@ -141,7 +203,13 @@ function build(x,y){
   if(tiles[k])return;
   if(money<cost){alert("Uang tidak cukup!");return;}
   money-=cost;
-  tiles[k]={type:tool,level:1};
+  let model="small";
+  if(tool==="home"){
+   const models=["small","medium","luxury","apartment"];
+   const count=Object.values(tiles).filter(t=>t.type==="home").length;
+   model=models[count%models.length];
+  }
+  tiles[k]={type:tool,level:1,model:model};
   if(tool==="home")people+=5;
  }
  update();draw();
